@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kids Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#6a5cff,#00c6ff,#ff4ecd);
+    background-size:300% 300%;
+    animation:bgMove 8s infinite alternate;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+    overflow-x:hidden;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%}
+    100%{background-position:100% 50%}
+}
+
+/* Floating shapes */
+
+.shape{
+    position:fixed;
+    border-radius:50%;
+    opacity:.35;
+    animation:float 6s infinite ease-in-out;
+    pointer-events:none;
+}
+
+.s1{
+    width:90px;
+    height:90px;
+    background:#ffe600;
+    top:5%;
+    left:5%;
+}
+
+.s2{
+    width:65px;
+    height:65px;
+    background:#00ff95;
+    bottom:10%;
+    right:7%;
+    animation-delay:1s;
+}
+
+.s3{
+    width:45px;
+    height:45px;
+    background:#ff5c8a;
+    top:25%;
+    right:8%;
+    animation-delay:2s;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-25px) rotate(25deg)}
+}
+
+/* Main */
+
+.app{
+    width:100%;
+    max-width:390px;
+    position:relative;
+    z-index:5;
+}
+
+/* Header */
+
+.header{
+    text-align:center;
+    color:white;
+    margin-bottom:12px;
+}
+
+.header h1{
+    font-size:30px;
+    text-shadow:0 4px 10px rgba(0,0,0,.25);
+}
+
+.header p{
+    font-size:13px;
+    margin-top:4px;
+}
+
+/* Calculator */
+
+.calculator{
+    background:rgba(255,255,255,.94);
+    border-radius:30px;
+    padding:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+
+/* Display */
+
+.display{
+    background:#20212b;
+    border-radius:20px;
+    padding:15px;
+    margin-bottom:12px;
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.4);
+}
+
+.expression{
+    color:#aaa;
+    height:20px;
+    text-align:right;
+    font-size:14px;
+    overflow:hidden;
+}
+
+#display{
+    width:100%;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:white;
+    text-align:right;
+    font-size:34px;
+    font-weight:bold;
+}
+
+/* Volume */
+
+.volumeBox{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:10px 2px 15px;
+}
+
+.volumeBox span{
+    font-size:18px;
+}
+
+#volume{
+    flex:1;
+    accent-color:#ff3d81;
+}
+
+/* Buttons */
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    height:60px;
+    border:none;
+    border-radius:18px;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.12s;
+    box-shadow:0 5px 0 rgba(0,0,0,.18);
+}
+
+button:active{
+    transform:translateY(5px) scale(.94);
+    box-shadow:0 1px 0 rgba(0,0,0,.15);
+}
+
+.number{
+    background:#f0f2f7;
+    color:#292929;
+}
+
+.operator{
+    background:#ffd43b;
+    color:#222;
+}
+
+.clear{
+    background:#ff4d5a;
+    color:white;
+}
+
+.delete{
+    background:#a855f7;
+    color:white;
+}
+
+.equal{
+    background:#00c853;
+    color:white;
+}
+
+.zero{
+    grid-column:span 2;
+}
+
+/* History */
+
+.history{
+    margin-top:16px;
+    background:#f7f7fb;
+    border-radius:20px;
+    padding:12px;
+}
+
+.historyTitle{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+}
+
+.historyTitle h2{
+    font-size:17px;
+    color:#333;
+}
+
+.clearHistory{
+    background:#ff6384;
+    color:white;
+    height:35px;
+    padding:0 12px;
+    font-size:13px;
+    border-radius:12px;
+    box-shadow:none;
+}
+
+#historyList{
+    max-height:150px;
+    overflow-y:auto;
+}
+
+.historyItem{
+    background:white;
+    padding:9px 11px;
+    margin:6px 0;
+    border-radius:12px;
+    font-size:14px;
+    display:flex;
+    justify-content:space-between;
+    box-shadow:0 2px 7px rgba(0,0,0,.08);
+}
+
+.empty{
+    color:#999;
+    text-align:center;
+    padding:10px;
+    font-size:13px;
+}
+
+/* Celebration */
+
+.celebrate{
+    position:fixed;
+    pointer-events:none;
+    font-size:28px;
+    animation:pop 1.2s forwards;
+    z-index:100;
+}
+
+@keyframes pop{
+    0%{
+        transform:scale(.2) translateY(0);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1.4) translateY(-180px);
+        opacity:0;
+    }
+}
+
+/* Display animation */
+
+.popDisplay{
+    animation:displayPop .18s ease;
+}
+
+@keyframes displayPop{
+    50%{transform:scale(1.04)}
+}
+
+/* Footer */
+
+.footer{
+    text-align:center;
+    color:#777;
+    font-size:12px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="shape s1"></div>
+<div class="shape s2"></div>
+<div class="shape s3"></div>
+
+<div class="app">
+
+    <div class="header">
+        <h1>🧮 Kids Calculator 🎈</h1>
+        <p>Calculate • Learn • Have Fun! 🚀</p>
+    </div>
+
+    <div class="calculator">
+
+        <!-- Display -->
+
+        <div class="display">
+            <div class="expression" id="expression"></div>
+
+            <input
+                id="display"
+                type="text"
+                value="0"
+                readonly
+            >
+        </div>
+
+        <!-- Volume -->
+
+        <div class="volumeBox">
+            <span>🔊</span>
+
+            <input
+                id="volume"
+                type="range"
+                min="0"
+                max="100"
+                value="100"
+            >
+
+            <span id="volumeText">100%</span>
+        </div>
+
+        <!-- Buttons -->
+
+        <div class="buttons">
+
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button class="delete" onclick="deleteLast()">⌫</button>
+            <button class="operator" onclick="press('%')">%</button>
+            <button class="operator" onclick="press('/')">÷</button>
+
+            <button class="number" onclick="press('7')">7</button>
+            <button class="number" onclick="press('8')">8</button>
+            <button class="number" onclick="press('9')">9</button>
+            <button class="operator" onclick="press('*')">×</button>
+
+            <button class="number" onclick="press('4')">4</button>
+            <button class="number" onclick="press('5')">5</button>
+            <button class="number" onclick="press('6')">6</button>
+            <button class="operator" onclick="press('-')">−</button>
+
+            <button class="number" onclick="press('1')">1</button>
+            <button class="number" onclick="press('2')">2</button>
+            <button class="number" onclick="press('3')">3</button>
+            <button class="operator" onclick="press('+')">+</button>
+
+            <button class="number zero" onclick="press('0')">0</button>
+            <button class="number" onclick="press('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+
+        </div>
+
+        <!-- History -->
+
+        <div class="history">
+
+            <div class="historyTitle">
+                <h2>📜 History</h2>
+
+                <button
+                    class="clearHistory"
+                    onclick="clearHistory()"
+                >
+                    Clear
+                </button>
+            </div>
+
+            <div id="historyList">
+                <div class="empty">
+                    No calculations yet 😊
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            🌈 Made for Little Math Stars ⭐
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+let display = document.getElementById("display");
+let expression = document.getElementById("expression");
+
+let history = JSON.parse(
+    localStorage.getItem("kidsCalculatorHistory") || "[]"
+);
+
+/* ---------------- SOUND ---------------- */
+
+let audioCtx = null;
+
+function initAudio(){
+
+    if(!audioCtx){
+        audioCtx = new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+    }
+
+    if(audioCtx.state === "suspended"){
+        audioCtx.resume();
+    }
+}
+
+function playSound(type="click"){
+
+    initAudio();
+
+    let volume =
+        Number(document.getElementById("volume").value) / 100;
+
+    if(volume <= 0) return;
+
+    let oscillator = audioCtx.createOscillator();
+    let gain = audioCtx.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if(type === "equal"){
+        oscillator.frequency.value = 700;
+    }
+    else if(type === "clear"){
+        oscillator.frequency.value = 260;
+    }
+    else{
+        oscillator.frequency.value = 520;
+    }
+
+    oscillator.type = "sine";
+
+    /* High-volume but short sound */
+
+    gain.gain.setValueAtTime(
+        0.18 * volume,
+        audioCtx.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + 0.12
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioCtx.currentTime + 0.12
+    );
+}
+
+/* Volume display */
+
+document.getElementById("volume").addEventListener(
+    "input",
+    function(){
+
+        document.getElementById("volumeText").textContent =
+            this.value + "%";
+    }
+);
+
+/* ---------------- CALCULATOR ---------------- */
+
+function press(value){
+
+    playSound();
+
+    if(
+        display.value === "0" ||
+        display.value === "Error"
+    ){
+        display.value = value;
+    }
+    else{
+        display.value += value;
+    }
+
+    animateDisplay();
+}
+
+function clearDisplay(){
+
+    playSound("clear");
+
+    display.value = "0";
+    expression.textContent = "";
+
+    animateDisplay();
+}
+
+function deleteLast(){
+
+    playSound();
+
+    if(
+        display.value.length <= 1 ||
+        display.value === "Error"
+    ){
+        display.value = "0";
+    }
+    else{
+        display.value =
+            display.value.slice(0,-1);
+    }
+
+    animateDisplay();
+}
+
+function calculate(){
+
+    playSound("equal");
+
+    try{
+
+        let exp = display.value;
+
+        if(!/^[0-9+\-*/%.]+$/.test(exp)){
+            throw new Error();
+        }
+
+        let result = Function(
+            '"use strict"; return (' + exp + ')'
+        )();
+
+        if(!Number.isFinite(result)){
+            throw new Error();
+        }
+
+        expression.textContent =
+            exp.replace(/\*/g,"×")
+               .replace(/\//g,"÷")
+               .replace(/-/g,"−")
+               + " =";
+
+        display.value = result;
+
+        addHistory(exp,result);
+
+        celebration();
+
+        animateDisplay();
+
+    }
+    catch(error){
+
+        display.value = "Error";
+
+        setTimeout(function(){
+            display.value = "0";
+        },1000);
+    }
+}
+
+/* ---------------- HISTORY ---------------- */
+
+function addHistory(exp,result){
+
+    history.unshift({
+        expression:exp,
+        result:result
+    });
+
+    /* Keep last 20 */
+
+    history = history.slice(0,20);
+
+    localStorage.setItem(
+        "kidsCalculatorHistory",
+        JSON.stringify(history)
+    );
+
+    showHistory();
+}
+
+function showHistory(){
+
+    let list =
+        document.getElementById("historyList");
+
+    if(history.length === 0){
+
+        list.innerHTML =
+            '<div class="empty">No calculations yet 😊</div>';
+
+        return;
+    }
+
+    list.innerHTML = "";
+
+    history.forEach(function(item){
+
+        let div =
+            document.createElement("div");
+
+        div.className = "historyItem";
+
+        div.innerHTML = `
+            <span>
+                ${escapeHTML(item.expression)}
+            </span>
+
+            <strong>
+                ${escapeHTML(String(item.result))}
+            </strong>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+function clearHistory(){
+
+    playSound("clear");
+
+    history = [];
+
+    localStorage.removeItem(
+        "kidsCalculatorHistory"
+    );
+
+    showHistory();
+}
+
+function escapeHTML(text){
+
+    return text
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+/* ---------------- EFFECTS ---------------- */
+
+function animateDisplay(){
+
+    display.classList.remove("popDisplay");
+
+    void display.offsetWidth;
+
+    display.classList.add("popDisplay");
+}
+
+function celebration(){
+
+    let emojis = [
+        "🎉",
+        "⭐",
+        "🌟",
+        "🎈",
+        "✨",
+        "🚀",
+        "🥳"
+    ];
+
+    for(let i=0;i<10;i++){
+
+        let item =
+            document.createElement("div");
+
+        item.className = "celebrate";
+
+        item.textContent =
+            emojis[Math.floor(
+                Math.random()*emojis.length
+            )];
+
+        item.style.left =
+            Math.random()*100 + "vw";
+
+        item.style.top =
+            (45 + Math.random()*20) + "vh";
+
+        item.style.animationDelay =
+            Math.random()*0.3 + "s";
+
+        document.body.appendChild(item);
+
+        setTimeout(function(){
+            item.remove();
+        },1500);
+    }
+}
+
+/* ---------------- KEYBOARD ---------------- */
+
+document.addEventListener(
+    "keydown",
+    function(event){
+
+        let key = event.key;
+
+        if(
+            (key >= "0" && key <= "9") ||
+            ["+","-","*","/","%","."]
+            .includes(key)
+        ){
+            press(key);
+        }
+
+        if(
+            key === "Enter" ||
+            key === "="
+        ){
+            calculate();
+        }
+
+        if(key === "Backspace"){
+            deleteLast();
+        }
+
+        if(key === "Escape"){
+            clearDisplay();
+        }
+    }
+);
+
+/* Show saved history */
+
+showHistory();
+
+</script>
+
+</body>
+</html>
